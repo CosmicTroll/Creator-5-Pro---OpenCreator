@@ -1,0 +1,27 @@
+# Local secrets & private network configs
+*.env
+.env.*
+keylight_config.json
+secrets.*
+*.webhook
+*discord*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local logs & temp dumps
+*.log
+*.log.*
+*.tmp
+*.bak

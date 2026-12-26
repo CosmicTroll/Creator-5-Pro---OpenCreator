@@ -1,0 +1,83 @@
+# Elgato Key Light Air HTTP API integration for Moonraker / Fluidd
+# Replace <KEYLIGHT_IP> with your Key Light Air's LAN IP.
+#
+# API ranges:
+#   brightness:  3..100 (%)
+#   temperature: 143..344 (mired; 143 = 7000K cool daylight, 344 = 2900K warm)
+#
+# Add these blocks to moonraker.conf and restart Moonraker ONLY when idle (never mid-print!).
+
+[power key_light]
+type: http
+on_url: http://<KEYLIGHT_IP>:9123/elgato/lights
+off_url: http://<KEYLIGHT_IP>:9123/elgato/lights
+status_url: http://<KEYLIGHT_IP>:9123/elgato/lights
+request_template:
+  {% if command == "on" %}
+    {% do http_request.set_method("PUT") %}
+    {% do http_request.set_body({"numberOfLights": 1, "lights": [{"on": 1, "brightness": 65, "temperature": 213}]}) %}
+  {% elif command == "off" %}
+    {% do http_request.set_method("PUT") %}
+    {% do http_request.set_body({"numberOfLights": 1, "lights": [{"on": 0}]}) %}
+  {% endif %}
+  {% do http_request.send() %}
+response_template:
+  {% set resp = http_request.last_response().json() %}
+  {% if resp["lights"][0]["on"] == 1 %}
+    on
+  {% else %}
+    off
+  {% endif %}
+locked_while_printing: False
+restart_klipper_when_powered: False
+initial_state: off
+
+[power key_light_warm]
+type: http
+on_url: http://<KEYLIGHT_IP>:9123/elgato/lights
+off_url: http://<KEYLIGHT_IP>:9123/elgato/lights
+status_url: http://<KEYLIGHT_IP>:9123/elgato/lights
+request_template:
+  {% if command == "on" %}
+    {% do http_request.set_method("PUT") %}
+    {% do http_request.set_body({"numberOfLights": 1, "lights": [{"on": 1, "brightness": 55, "temperature": 310}]}) %}
+  {% elif command == "off" %}
+    {% do http_request.set_method("PUT") %}
+    {% do http_request.set_body({"numberOfLights": 1, "lights": [{"on": 0}]}) %}
+  {% endif %}
+  {% do http_request.send() %}
+response_template:
+  {% set resp = http_request.last_response().json() %}
+  {% if resp["lights"][0]["on"] == 1 and resp["lights"][0]["temperature"] >= 280 %}
+    on
+  {% else %}
+    off
+  {% endif %}
+locked_while_printing: False
+restart_klipper_when_powered: False
+initial_state: off
+
+[power key_light_daylight]
+type: http
+on_url: http://<KEYLIGHT_IP>:9123/elgato/lights
+off_url: http://<KEYLIGHT_IP>:9123/elgato/lights
+status_url: http://<KEYLIGHT_IP>:9123/elgato/lights
+request_template:
+  {% if command == "on" %}
+    {% do http_request.set_method("PUT") %}
+    {% do http_request.set_body({"numberOfLights": 1, "lights": [{"on": 1, "brightness": 85, "temperature": 175}]}) %}
+  {% elif command == "off" %}
+    {% do http_request.set_method("PUT") %}
+    {% do http_request.set_body({"numberOfLights": 1, "lights": [{"on": 0}]}) %}
+  {% endif %}
+  {% do http_request.send() %}
+response_template:
+  {% set resp = http_request.last_response().json() %}
+  {% if resp["lights"][0]["on"] == 1 and resp["lights"][0]["temperature"] <= 190 %}
+    on
+  {% else %}
+    off
+  {% endif %}
+locked_while_printing: False
+restart_klipper_when_powered: False
+initial_state: off

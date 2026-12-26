@@ -1,0 +1,6 @@
+! Title: Hide noisy Fluidd buildroot Moonraker warning without hiding real errors
+! Replace <PRINTER_IP> with your printer's wired Ethernet LAN IP.
+! DO NOT use global `.v-alert.warning` CSS in Fluidd — that hides genuine printer errors.
+! Add these lines to uBlock Origin -> My filters.
+
+<PRINTER_IP>##.v-alert.warning:has-text(/buildroot|update dependencies to latest versions|untrusted/i)
